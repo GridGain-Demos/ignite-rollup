@@ -9,18 +9,17 @@ import java.util.logging.Logger;
 
 public class TimedRollupServiceClient {
     private IgniteClient ignite;
-    Logger log;
+    private static final Logger log = Logger.getLogger(TimedRollupServiceClient.class.getName());
 
     long rollupFrequency = 1000;
     private Timer job;
 
-    private RecordView<RollupTable> sourceCache;
     private RecordView<RollupTable> destCache;
 
     private final long rollupNumber;
 
     public static void main(String[] args) {
-        var app = new EventRollupServiceClient(1);
+        var app = new TimedRollupServiceClient(2, 5000);
         app.init();
         app.execute();
     }
@@ -39,14 +38,17 @@ public class TimedRollupServiceClient {
         job.cancel();
     }
 
-    public void init() throws Exception {
+    public void init() {
         log.info("Initialising service " + this.getClass().getName());
-        sourceCache = ignite.tables().table("BASE").recordView(RollupTable.class);
+        ignite = IgniteClient.builder()
+                .addresses("127.0.0.1:10800")
+                .loggerFactory(System::getLogger)
+                .build();
         destCache = ignite.tables().table("ROLLUP_TABLE").recordView(RollupTable.class);
         job = new Timer();
     }
 
-    public void execute() throws Exception {
+    public void execute() {
         log.info("Executing service " + this.getClass().getName());
         job.schedule(new DoRollup("Rollup Service"), 0, getRollupFrequency());
     }
