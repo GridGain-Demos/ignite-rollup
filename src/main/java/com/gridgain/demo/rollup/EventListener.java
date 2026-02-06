@@ -37,12 +37,12 @@ public class EventListener implements Flow.Subscriber<TableRowEventBatch<RollupT
 
                 var oldVal = 0L;
                 if (currentRecord != null) {
-                    oldVal = currentRecord.value();
+                    oldVal = currentRecord.data();
                 }
                 var val = switch (r.type()) {
-                    case CREATED -> r.entry().value();
-                    case UPDATED -> r.entry().value() - r.oldEntry().value();
-                    case REMOVED -> -r.oldEntry().value();
+                    case CREATED -> r.entry().data();
+                    case UPDATED -> r.entry().data() - r.oldEntry().data();
+                    case REMOVED -> -r.oldEntry().data();
                     case ARCHIVED -> 0L;
                 };
 

@@ -7,7 +7,7 @@ import org.apache.ignite.catalog.annotations.Table;
 @Table(colocateBy = @ColumnRef("foreignKey"))
 public record RollupTable(
     @Id
-    long id,
+    Long id,
     @Id
-    long foreignKey,
-    long value) {}
+    Long foreignKey,
+    Long data) {}

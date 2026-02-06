@@ -65,7 +65,7 @@ public class TimedRollupServiceClient {
         @Override
         public void run() {
             log.info("Run rollup service " + getServiceName());
-            var query = "select b.foreignKey, sum(b.value) from base b group by b.foreignKey";
+            var query = "select b.foreignKey, sum(b.data) from base b group by b.foreignKey";
             try (var cursor = ignite.sql().execute(null, query)) {
                 while (cursor.hasNext()) {
                     var r = cursor.next();
