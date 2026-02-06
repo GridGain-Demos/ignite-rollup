@@ -16,8 +16,8 @@ public class RollupClient {
                 var baseCache = ignite.catalog().createTable(baseTableConfiguration);
             }
 
-            if (ignite.tables().table("ROLLUP") == null) {
-                var rollupTableConfiguration = TableDefinition.builder("ROLLUP")
+            if (ignite.tables().table("ROLLUP_TABLE") == null) {
+                var rollupTableConfiguration = TableDefinition.builder("ROLLUP_TABLE")
                         .record(RollupTable.class)
                         .build();
                 var rollupCache = ignite.catalog().createTable(rollupTableConfiguration);

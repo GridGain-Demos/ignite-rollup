@@ -42,7 +42,7 @@ public class TimedRollupServiceClient {
     public void init() throws Exception {
         log.info("Initialising service " + this.getClass().getName());
         sourceCache = ignite.tables().table("BASE").recordView(RollupTable.class);
-        destCache = ignite.tables().table("ROLLUP").recordView(RollupTable.class);
+        destCache = ignite.tables().table("ROLLUP_TABLE").recordView(RollupTable.class);
         job = new Timer();
     }
 
