@@ -5,12 +5,14 @@ import org.apache.ignite.table.RecordView;
 import org.apache.ignite.table.TableRowEventBatch;
 
 import java.util.concurrent.Flow;
+import java.util.logging.Logger;
 
 public class EventListener implements Flow.Subscriber<TableRowEventBatch<RollupTable>> {
     private Flow.Subscription subscription;
     private final Long rollupNumber;
     private final RecordView<RollupTable> targetTable;
     private final IgniteClient ignite;
+    private static Logger log =  Logger.getLogger(EventListener.class.getName());
 
     public EventListener(IgniteClient ignite, RecordView<RollupTable> targetTable, Long rollupNumber) {
         this.ignite = ignite;
@@ -32,8 +34,9 @@ public class EventListener implements Flow.Subscriber<TableRowEventBatch<RollupT
     public void onNext(TableRowEventBatch<RollupTable> item) {
 
         for (var r : item.rows()) {
+            log.info("Processing " +  r);
             ignite.transactions().runInTransaction(tx -> {
-                var currentRecord = targetTable.get(tx, new RollupTable(r.entry().id(), rollupNumber, 0L));
+                var currentRecord = targetTable.get(tx, new RollupTable(r.entry().foreignKey(), rollupNumber, 0L));
 
                 var oldVal = 0L;
                 if (currentRecord != null) {
@@ -46,7 +49,7 @@ public class EventListener implements Flow.Subscriber<TableRowEventBatch<RollupT
                     case ARCHIVED -> 0L;
                 };
 
-                var newVal = new RollupTable(r.entry().id(), rollupNumber, oldVal + val);
+                var newVal = new RollupTable(r.entry().foreignKey(), rollupNumber, oldVal + val);
 
                 targetTable.upsert(tx, newVal);
             });
