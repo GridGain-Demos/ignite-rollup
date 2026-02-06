@@ -8,11 +8,9 @@ import java.util.TimerTask;
 import java.util.logging.Logger;
 
 public class TimedRollupServiceClient {
-    private IgniteClient ignite;
     private static final Logger log = Logger.getLogger(TimedRollupServiceClient.class.getName());
 
-    long rollupFrequency = 1000;
-    private Timer job;
+    long rollupFrequency;
 
     private RecordView<RollupTable> destCache;
 
@@ -20,8 +18,7 @@ public class TimedRollupServiceClient {
 
     public static void main(String[] args) {
         var app = new TimedRollupServiceClient(2, 5000);
-        app.init();
-        app.execute();
+        app.run();
     }
 
     public TimedRollupServiceClient(long rollupNumber, long rollupFrequency) {
@@ -33,31 +30,31 @@ public class TimedRollupServiceClient {
         return rollupFrequency;
     }
 
-    public void cancel() {
-        log.info("Cancelling service " + this.getClass().getName());
-        job.cancel();
-    }
-
-    public void init() {
+    public void run() {
         log.info("Initialising service " + this.getClass().getName());
-        ignite = IgniteClient.builder()
+        try (var ignite = IgniteClient.builder()
                 .addresses("127.0.0.1:10800")
                 .loggerFactory(System::getLogger)
-                .build();
-        destCache = ignite.tables().table("ROLLUP_TABLE").recordView(RollupTable.class);
-        job = new Timer();
-    }
+                .build()) {
+            destCache = ignite.tables().table("ROLLUP_TABLE").recordView(RollupTable.class);
+            Timer job = new Timer();
 
-    public void execute() {
-        log.info("Executing service " + this.getClass().getName());
-        job.schedule(new DoRollup("Rollup Service"), 0, getRollupFrequency());
+            log.info("Executing service " + this.getClass().getName());
+            job.schedule(new DoRollup("Rollup Service", ignite), 0, getRollupFrequency());
+
+            Thread.currentThread().join();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private class DoRollup extends TimerTask {
         private final String serviceName;
+        private final IgniteClient ignite;
 
-        public DoRollup(String serviceName) {
+        public DoRollup(String serviceName, IgniteClient ignite) {
             this.serviceName = serviceName;
+            this.ignite = ignite;
         }
 
         public String getServiceName() {
