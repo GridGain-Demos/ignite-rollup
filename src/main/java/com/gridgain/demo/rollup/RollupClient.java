@@ -22,9 +22,6 @@ public class RollupClient {
                         .build();
                 var rollupCache = ignite.catalog().createTable(rollupTableConfiguration);
             }
-
-            var eventService = new EventRollupServiceClient(1);
-            var timedService = new TimedRollupServiceClient(2, 5000);
         }
     }
 }
