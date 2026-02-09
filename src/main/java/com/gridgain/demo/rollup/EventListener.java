@@ -36,7 +36,15 @@ public class EventListener implements Flow.Subscriber<TableRowEventBatch<RollupT
         for (var r : item.rows()) {
             log.info("Processing " +  r);
             ignite.transactions().runInTransaction(tx -> {
-                var currentRecord = targetTable.get(tx, new RollupTable(r.entry().foreignKey(), rollupNumber, 0L));
+                RollupTable currentRecord;
+                Long fk;
+                if (r.entry() != null) {
+                    fk = r.entry().foreignKey();
+                }
+                else {
+                    fk = r.oldEntry().foreignKey();
+                }
+                currentRecord = targetTable.get(tx, new RollupTable(fk, rollupNumber, 0L));
 
                 var oldVal = 0L;
                 if (currentRecord != null) {
@@ -49,7 +57,7 @@ public class EventListener implements Flow.Subscriber<TableRowEventBatch<RollupT
                     case ARCHIVED -> 0L;
                 };
 
-                var newVal = new RollupTable(r.entry().foreignKey(), rollupNumber, oldVal + val);
+                var newVal = new RollupTable(fk, rollupNumber, oldVal + val);
 
                 targetTable.upsert(tx, newVal);
             });
@@ -58,7 +66,7 @@ public class EventListener implements Flow.Subscriber<TableRowEventBatch<RollupT
 
     @Override
     public void onError(Throwable throwable) {
-
+        log.severe("Error" + throwable.getLocalizedMessage());
     }
 
     @Override

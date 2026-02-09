@@ -36,7 +36,8 @@ public class TimedRollupServiceClient {
                 .addresses("127.0.0.1:10800")
                 .loggerFactory(System::getLogger)
                 .build()) {
-            destCache = ignite.tables().table("ROLLUP_TABLE").recordView(RollupTable.class);
+            destCache = CommonRollupService.getTable(ignite, CommonRollupService.DESTINATION_TABLE_NAME);
+            CommonRollupService.getTable(ignite, CommonRollupService.SOURCE_TABLE_NAME);
             Timer job = new Timer();
 
             log.info("Executing service " + this.getClass().getName());
@@ -64,16 +65,7 @@ public class TimedRollupServiceClient {
         @Override
         public void run() {
             log.info("Run rollup service " + getServiceName());
-            var query = "select b.foreignKey, sum(b.data) from base b group by b.foreignKey";
-            try (var cursor = ignite.sql().execute(null, query)) {
-                while (cursor.hasNext()) {
-                    var r = cursor.next();
-                    var id = r.longValue (0);
-                    var value = r.decimalValue (1);
-                    // TODO: check if value needs updating
-                    destCache.upsert(null, new RollupTable(id, rollupNumber, value.longValue()));
-                }
-            }
+            CommonRollupService.bulkUpdate(ignite, rollupNumber, null);
         }
     }
 }
