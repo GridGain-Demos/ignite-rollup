@@ -21,7 +21,7 @@ public class CommonRollupService {
     }
 
     public static void bulkUpdate(IgniteClient ignite, Long rollupNumber, Transaction tx) {
-        var destCache = getTable(ignite, DESTINATION_TABLE_NAME);
+        var destinationCache = getTable(ignite, DESTINATION_TABLE_NAME);
         var query = "select b.foreignKey, sum(b.data) from base b group by b.foreignKey";
         try (var cursor = ignite.sql().execute(tx, query)) {
             ignite.transactions().runInTransaction(txrw -> {
@@ -30,7 +30,7 @@ public class CommonRollupService {
                     var id = r.longValue(0);
                     var value = r.decimalValue(1);
                     // TODO: check if value needs updating
-                    destCache.upsert(txrw, new RollupTable(id, rollupNumber, value.longValue()));
+                    destinationCache.upsert(txrw, new RollupTable(id, rollupNumber, value.longValue()));
                 }
             });
         }

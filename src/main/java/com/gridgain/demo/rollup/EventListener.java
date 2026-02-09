@@ -12,7 +12,7 @@ public class EventListener implements Flow.Subscriber<TableRowEventBatch<RollupT
     private final Long rollupNumber;
     private final RecordView<RollupTable> targetTable;
     private final IgniteClient ignite;
-    private static Logger log =  Logger.getLogger(EventListener.class.getName());
+    private static final Logger log =  Logger.getLogger(EventListener.class.getName());
 
     public EventListener(IgniteClient ignite, RecordView<RollupTable> targetTable, Long rollupNumber) {
         this.ignite = ignite;

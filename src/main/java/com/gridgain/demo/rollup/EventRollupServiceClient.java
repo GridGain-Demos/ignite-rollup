@@ -3,16 +3,12 @@ package com.gridgain.demo.rollup;
 import org.apache.ignite.client.IgniteClient;
 import org.apache.ignite.table.ContinuousQueryOptions;
 import org.apache.ignite.table.ContinuousQueryWatermark;
-import org.apache.ignite.table.RecordView;
 import org.apache.ignite.tx.TransactionOptions;
 
 import java.util.logging.Logger;
 
 public class EventRollupServiceClient {
-    private static Logger log =  Logger.getLogger(EventRollupServiceClient.class.getName());
-
-    private RecordView<RollupTable> sourceCache;
-    private RecordView<RollupTable> destCache;
+    private static final Logger log =  Logger.getLogger(EventRollupServiceClient.class.getName());
 
     private EventListener listener;
 
@@ -32,9 +28,9 @@ public class EventRollupServiceClient {
         try (var ignite = IgniteClient.builder()
                 .addresses("127.0.0.1:10800")
                 .build()){
-            sourceCache = CommonRollupService.getTable(ignite, CommonRollupService.SOURCE_TABLE_NAME);
-            destCache = CommonRollupService.getTable(ignite, CommonRollupService.DESTINATION_TABLE_NAME);
-            listener = new EventListener(ignite, destCache, rollupNumber);
+            var sourceCache = CommonRollupService.getTable(ignite, CommonRollupService.SOURCE_TABLE_NAME);
+            var destinationCache = CommonRollupService.getTable(ignite, CommonRollupService.DESTINATION_TABLE_NAME);
+            listener = new EventListener(ignite, destinationCache, rollupNumber);
 
             log.info("Executing service " + this.getClass().getName());
             var tx = ignite.transactions().begin(new TransactionOptions().readOnly(true));

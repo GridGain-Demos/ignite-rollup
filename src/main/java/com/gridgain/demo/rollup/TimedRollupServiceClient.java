@@ -1,7 +1,6 @@
 package com.gridgain.demo.rollup;
 
 import org.apache.ignite.client.IgniteClient;
-import org.apache.ignite.table.RecordView;
 
 import java.util.Timer;
 import java.util.TimerTask;
@@ -11,8 +10,6 @@ public class TimedRollupServiceClient {
     private static final Logger log = Logger.getLogger(TimedRollupServiceClient.class.getName());
 
     long rollupFrequency;
-
-    private RecordView<RollupTable> destCache;
 
     private final long rollupNumber;
 
@@ -36,7 +33,6 @@ public class TimedRollupServiceClient {
                 .addresses("127.0.0.1:10800")
                 .loggerFactory(System::getLogger)
                 .build()) {
-            destCache = CommonRollupService.getTable(ignite, CommonRollupService.DESTINATION_TABLE_NAME);
             CommonRollupService.getTable(ignite, CommonRollupService.SOURCE_TABLE_NAME);
             Timer job = new Timer();
 
