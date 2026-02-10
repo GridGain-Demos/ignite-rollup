@@ -14,6 +14,8 @@ public class CommonRollupService {
         if (table == null) {
             var baseTableConfiguration = TableDefinition.builder(name)
                     .record(RollupTable.class)
+                    .ifNotExists()
+                    .colocateBy("foreignKey")
                     .build();
             table = ignite.catalog().createTable(baseTableConfiguration);
         }
