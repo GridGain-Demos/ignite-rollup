@@ -1,6 +1,6 @@
 package com.gridgain.demo.rollup;
 
-import org.apache.ignite.client.IgniteClient;
+import org.apache.ignite.Ignite;
 import org.apache.ignite.table.RecordView;
 import org.apache.ignite.table.TableRowEventBatch;
 
@@ -11,10 +11,10 @@ public class EventListener implements Flow.Subscriber<TableRowEventBatch<RollupT
     private Flow.Subscription subscription;
     private final Long rollupNumber;
     private final RecordView<RollupTable> targetTable;
-    private final IgniteClient ignite;
+    private final Ignite ignite;
     private static final Logger log =  Logger.getLogger(EventListener.class.getName());
 
-    public EventListener(IgniteClient ignite, RecordView<RollupTable> targetTable, Long rollupNumber) {
+    public EventListener(Ignite ignite, RecordView<RollupTable> targetTable, Long rollupNumber) {
         this.ignite = ignite;
         this.rollupNumber = rollupNumber;
         this.targetTable = targetTable;
@@ -71,6 +71,6 @@ public class EventListener implements Flow.Subscriber<TableRowEventBatch<RollupT
 
     @Override
     public void onComplete() {
-
+        log.info("Continuous query complete");
     }
 }

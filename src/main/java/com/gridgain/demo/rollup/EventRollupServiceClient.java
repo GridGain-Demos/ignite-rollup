@@ -35,7 +35,7 @@ public class EventRollupServiceClient {
             log.info("Executing service " + this.getClass().getName());
             var tx = ignite.transactions().begin(new TransactionOptions().readOnly(true));
             try {
-                CommonRollupService.bulkUpdate(ignite, rollupNumber, tx);
+                CommonRollupService.bulkUpdate(ignite, rollupNumber, null, tx);
             } finally {
                 tx.commit();
             }

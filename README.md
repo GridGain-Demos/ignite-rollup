@@ -48,5 +48,11 @@ sql-cli> select * from rollup_table;
 * *EventRollupServiceClient*. Listens to the base table using a Continuous Query. Updates the
 summary table immediately
 * *TimedRollupServiceClient*. Periodically executed a SQL query to generate the summary
+* *EventRollupServiceScalableClient*. More scalable version of the event-driven approach. Rather than have a single listener for the whole cluster in a client, creates a listener for each partition
+* *TimedRollupServiceScalableClient*. More scalable version of the timed approach. Rather than have a single SQL query for the whole table/cluster, it runs the same job per-partition
 
 See the blog for a more detailed description.
+
+## Notes
+
+While most of this is applicable to Apache Ignite, you'll need GridGain Community Edition or better to run the event-driven sample code. The code was last tested on GridGain 9.1.17.

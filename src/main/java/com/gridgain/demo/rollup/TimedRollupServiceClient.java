@@ -61,7 +61,7 @@ public class TimedRollupServiceClient {
         @Override
         public void run() {
             log.info("Run rollup service " + getServiceName());
-            CommonRollupService.bulkUpdate(ignite, rollupNumber, null);
+            CommonRollupService.bulkUpdate(ignite, rollupNumber, null, null);
         }
     }
 }
